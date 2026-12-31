@@ -108,7 +108,10 @@ async function step(st) {
     } else {
       let sellQty;
       if (qty > 0 && Math.abs(delta) >= cur - 1e-6) sellQty = pos.qty;
-      else sellQty = floorText(Math.min(Math.abs(delta), Math.abs(delta)) / px);
+      else {
+        sellQty = floorText(Math.abs(delta) / px);
+        if (qty > 0 && Number(sellQty) > qty) sellQty = pos.qty;
+      }
       if (!(Number(sellQty) > 0)) { st.seq -= 1; continue; }
       order = { client_order_id: cid, symbol, asset_class: ASSET_CLASS, side: 'sell', type: 'market', qty: String(sellQty), time_in_force: TIF };
     }
